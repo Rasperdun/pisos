@@ -48,21 +48,29 @@ def main():
         dt = clock.tick(60) / 1000
         screen.fill("black", rect=None, special_flags=0)
         updatable.update(dt)
+        
+        asteroid_list = asteroids.sprites()
+        for i, aster in enumerate(asteroid_list):
+            for aster2 in asteroid_list[i + 1:]:
+                if aster.collides_with(aster2):
+                    log_event("aster_bump")
+                    delta = aster.position - aster2.position
+                    if delta.length() == 0:
+                        delta = pygame.Vector2(1, 0)
+                    push = delta.normalize() * (aster.radius + aster2.radius - delta.length()) / 2
+                    aster.position += push
+                    aster2.position -= push
+                    Asteroid.bounce_off(aster, aster2)
 
-        for aster in asteroids:
-            for aster2 in asteroids:
-                if aster2 == aster:
-                    pass
-                else:
-                    if aster.collides_with(aster2):
-                        log_event("aster_bump")
-                        aster.velocity = aster.velocity.rotate(90)
-                        aster2.velocity = aster2.velocity.rotate(90)
 
             if aster.collides_with(player):
-                log_event("player_hit")
-                print("Game over!")
+                text = big_font.render("ПРОИГРАЛ, ВЯЛЫЙ ПИСЮН", True, "white")
+                rect = text.get_rect(center=(SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2))
+                screen.blit(text, rect)
+                pygame.display.flip()     
+                pygame.time.wait(2000)
                 sys.exit()
+
             for shot in shots:
                 if aster.collides_with(shot):
                     log_event("asteroid_shot")
@@ -77,15 +85,16 @@ def main():
 
         text1 = font.render(f"dt: {dt}", True, "white")
         text2 = font.render(f"Хуёвый счёт: {score}", True, "white")
+        rect2 = text2.get_rect(center=(SCREEN_WIDTH / 2, 50))
         screen.blit(text1, (10, 10))
-        screen.blit(text2, (10, 50))
+        screen.blit(text2, rect2)
 
-        if score >= 100:
-            text = big_font.render("ПОБЕДА", True, "white")
+        if score >= 20:
+            text = big_font.render("ЛУЧШИЙ ПЮСЮН", True, "white")
             rect = text.get_rect(center=(SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2))
             screen.blit(text, rect)
             pygame.display.flip()      # ВАЖНО: показать надпись до ожидания
-            pygame.time.wait(8000)     # миллисекунды
+            pygame.time.wait(4000)     # миллисекунды
             sys.exit()
 
             

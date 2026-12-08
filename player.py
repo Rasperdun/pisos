@@ -2,7 +2,7 @@ import pygame
 
 from circleshape import CircleShape
 from constants import PLAYER_RADIUS, PLAYER_SHOOT_COOLDOWN_SECONDS, MAX_SPEED, MAX_REV_SPEED, FRICTION, ACCELERATION
-from constants import LINE_WIDTH, PLAYER_TURN_SPEED, PLAYER_SPEED, PLAYER_SHOOT_SPEED
+from constants import LINE_WIDTH, PLAYER_TURN_SPEED, PLAYER_SPEED, PLAYER_SHOOT_SPEED, SCREEN_HEIGHT, SCREEN_WIDTH
 from shot import Shot
 
 class Player(CircleShape):
@@ -32,6 +32,8 @@ class Player(CircleShape):
 
     def update(self, dt: float) -> None:
         keys = pygame.key.get_pressed()
+        mode = 0
+        fullscr = pygame.FULLSCREEN
         self.shoot_timer -= dt
 
         if keys[pygame.K_SPACE]:
@@ -52,6 +54,14 @@ class Player(CircleShape):
                 self.speed = max(0, self.speed - FRICTION * dt)
             elif self.speed < 0:
                 self.speed = min(0, self.speed + FRICTION * dt)
+
+        if keys[pygame.K_g]:
+            if mode == 0:
+                mode = 1
+                pygame.display.set_mode((1920, 1080), fullscr, vsync = 1)
+            elif mode == 1:
+                mode = 0
+                pygame.display.set_mode((SCREEN_WIDTH, SCREEN_HEIGHT))
 
         # ограничиваем скорость
         self.speed = max(-MAX_REV_SPEED, min(self.speed, MAX_SPEED))
