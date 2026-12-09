@@ -12,6 +12,7 @@ class Player(CircleShape):
         icon = pygame.image.load("rocket.png").convert_alpha()
         self.image = pygame.transform.scale(icon, (PLAYER_RADIUS * 3, PLAYER_RADIUS * 3))
         self.shoot_timer = 0
+        self.fullscr_timer = 0
         self.speed = 0
 
     def draw(self, screen):
@@ -32,21 +33,20 @@ class Player(CircleShape):
 
     def update(self, dt: float) -> None:
         keys = pygame.key.get_pressed()
-        mode = 0
-        fullscr = pygame.FULLSCREEN
         self.shoot_timer -= dt
+        self.fullscr_timer += dt
 
         if keys[pygame.K_SPACE]:
             self.shoot()
 
-        if keys[pygame.K_a]:
+        if keys[pygame.K_LEFT]:
             self.rotate(-dt)
-        if keys[pygame.K_d]:
+        if keys[pygame.K_RIGHT]:
             self.rotate(dt)
 
-        if keys[pygame.K_w]:
+        if keys[pygame.K_UP]:
             self.speed += ACCELERATION * dt
-        elif keys[pygame.K_s]:
+        elif keys[pygame.K_DOWN]:
             self.speed -= ACCELERATION * dt
         else:
             # без газа скорость плавно уходит к нулю
@@ -55,13 +55,9 @@ class Player(CircleShape):
             elif self.speed < 0:
                 self.speed = min(0, self.speed + FRICTION * dt)
 
-        if keys[pygame.K_g]:
-            if mode == 0:
-                mode = 1
-                pygame.display.set_mode((1920, 1080), fullscr, vsync = 1)
-            elif mode == 1:
-                mode = 0
-                pygame.display.set_mode((SCREEN_WIDTH, SCREEN_HEIGHT))
+        if keys[pygame.K_LALT] and self.fullscr_timer >= 3:
+            self.fullscr_timer = 0
+            pygame.display.toggle_fullscreen()
 
         # ограничиваем скорость
         self.speed = max(-MAX_REV_SPEED, min(self.speed, MAX_SPEED))

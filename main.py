@@ -1,5 +1,6 @@
 import pygame
 import sys
+import turtle
 
 from constants import SCREEN_WIDTH
 from constants import SCREEN_HEIGHT
@@ -33,8 +34,12 @@ def main():
     Shot.containers = (shots, updatable, drawable)
 
     fon = pygame.image.load("comsos.jpg")
-    screen = pygame.display.set_mode((SCREEN_WIDTH, SCREEN_HEIGHT))
+    screen = pygame.display.set_mode((SCREEN_WIDTH, SCREEN_HEIGHT), pygame.RESIZABLE)
     player = Player((SCREEN_WIDTH / 2), (SCREEN_HEIGHT / 2))
+    rect3 = fon.get_rect()
+    
+    
+    
     asteroidfield = AsteroidField()
 
     clock = pygame.time.Clock()
@@ -48,8 +53,11 @@ def main():
                 return
 
         dt = clock.tick(60) / 1000
-        screen.fill("black", rect=None, special_flags=0)
+        screen.blit(fon, rect3)
+        
+        
         updatable.update(dt)
+        
         
         asteroid_list = asteroids.sprites()
         for i, aster in enumerate(asteroid_list):
@@ -91,8 +99,8 @@ def main():
         screen.blit(text1, (10, 10))
         screen.blit(text2, rect2)
 
-        if score >= 20:
-            text = big_font.render("ЛУЧШИЙ ПЮСЮН", True, "white")
+        if score >= 100:
+            text = big_font.render("ЛУЧШИЙ ПИСЮН ВСЕЛЕННОЙ", True, "white")
             rect = text.get_rect(center=(SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2))
             screen.blit(text, rect)
             pygame.display.flip()      # ВАЖНО: показать надпись до ожидания
